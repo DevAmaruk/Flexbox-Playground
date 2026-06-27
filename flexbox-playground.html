@@ -1,0 +1,751 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Flexbox Playground</title>
+<style>
+  :root {
+    --bg: #0f1117;
+    --panel: #181b24;
+    --panel-2: #1f2230;
+    --border: #2a2e3d;
+    --border-strong: #3a3f52;
+    --text: #e8eaf0;
+    --text-dim: #9aa0b4;
+    --text-faint: #6b7186;
+    --accent: #6ea8fe;
+    --accent-dim: rgba(110, 168, 254, 0.12);
+    --main-axis: #6ea8fe;
+    --cross-axis: #4ec5a0;
+    --item-grad-a: #6ea8fe;
+    --item-grad-b: #5a8fe0;
+    --code-bg: #11131b;
+    --mono: 'SF Mono', 'Cascadia Code', 'JetBrains Mono', Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    padding: 24px;
+  }
+  .header { max-width: 1280px; margin: 0 auto 24px; }
+  .header h1 { font-size: 22px; font-weight: 600; letter-spacing: -0.5px; }
+  .header p { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+
+  .layout {
+    max-width: 1280px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 380px 1fr;
+    gap: 24px;
+    align-items: start;
+  }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+
+  .section { margin-bottom: 28px; }
+  .section:last-child { margin-bottom: 0; }
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+  }
+  .section-head h2 {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; }
+  .dot.container { background: var(--main-axis); }
+  .dot.item { background: var(--cross-axis); }
+
+  .control { margin-bottom: 16px; }
+  .control:last-child { margin-bottom: 0; }
+  .control-label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 7px;
+  }
+  .control-label label { font-size: 13px; font-weight: 500; }
+  .control-label .prop { font-family: var(--mono); font-size: 11px; color: var(--text-faint); }
+  .badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    background: var(--accent-dim);
+    padding: 3px 8px;
+    border-radius: 5px;
+  }
+
+  select, input[type="range"] {
+    width: 100%;
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 13px;
+    font-family: var(--sans);
+  }
+  select { padding: 8px 10px; cursor: pointer; appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%239aa0b4' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 10px center; padding-right: 30px; }
+  select:hover { border-color: var(--accent); }
+  select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+
+  input[type="range"] { -webkit-appearance: none; appearance: none; height: 6px; padding: 0; background: var(--panel-2); cursor: pointer; }
+  input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--accent); border: 3px solid var(--panel); cursor: pointer; }
+  input[type="range"]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--accent); border: 3px solid var(--panel); cursor: pointer; }
+
+  .btn-row { display: flex; gap: 8px; margin-bottom: 20px; }
+  button {
+    flex: 1;
+    padding: 9px;
+    background: var(--panel-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    font-family: var(--sans);
+    transition: all 0.15s;
+  }
+  button:hover { background: var(--border); border-color: var(--accent); }
+  button.add { color: var(--cross-axis); }
+  button.remove { color: #e07a7a; }
+
+  /* Right side */
+  .stage { display: flex; flex-direction: column; gap: 20px; }
+  .demo-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+  }
+  .demo-title {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--text-dim);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .container-box {
+    position: relative;
+    background:
+      repeating-linear-gradient(0deg, transparent, transparent 23px, rgba(110,168,254,0.04) 23px, rgba(110,168,254,0.04) 24px),
+      repeating-linear-gradient(90deg, transparent, transparent 23px, rgba(110,168,254,0.04) 23px, rgba(110,168,254,0.04) 24px),
+      var(--code-bg);
+    border: 2px dashed var(--main-axis);
+    border-radius: 10px;
+    padding: 16px;
+    min-height: 280px;
+    display: flex;
+    overflow: auto;
+  }
+
+  .item {
+    background: linear-gradient(135deg, var(--item-grad-a), var(--item-grad-b));
+    border-radius: 8px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 14px;
+    min-width: 70px;
+    min-height: 70px;
+    flex-shrink: 0;
+    box-shadow: 0 4px 14px rgba(110,168,254,0.25);
+    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    position: relative;
+    padding: 8px;
+  }
+  .item .num { font-size: 16px; }
+  .item .meta { font-size: 9px; font-family: var(--mono); opacity: 0.85; margin-top: 4px; text-align: center; line-height: 1.3; }
+  .item .order-tag {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    font-size: 9px;
+    font-family: var(--mono);
+    background: rgba(0,0,0,0.35);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  /* Axis viz */
+  .axis-box {
+    position: relative;
+    height: 160px;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .axis { position: absolute; transition: all 0.3s; }
+  .axis-main { background: var(--main-axis); box-shadow: 0 0 8px var(--main-axis); }
+  .axis-cross { background: var(--cross-axis); box-shadow: 0 0 8px var(--cross-axis); }
+  .axis-tip { position: absolute; font-size: 10px; font-family: var(--mono); font-weight: 600; padding: 2px 6px; border-radius: 4px; transition: all 0.3s; }
+  .tip-main { color: var(--main-axis); background: rgba(110,168,254,0.15); }
+  .tip-cross { color: var(--cross-axis); background: rgba(78,197,160,0.15); }
+
+  .explain {
+    background: var(--accent-dim);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--text);
+  }
+  .explain strong { color: var(--accent); }
+
+  .code {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.7;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .code .sel { color: #e5c07b; }
+  .code .prop { color: #6ea8fe; }
+  .code .val { color: #98c379; }
+  .code .brace { color: var(--text-faint); }
+
+  .copy-btn {
+    flex: none;
+    padding: 6px 12px;
+    font-size: 11px;
+    margin-left: auto;
+  }
+
+  /* Preset gallery */
+  .presets { max-width: 1280px; margin: 0 auto 24px; }
+  .presets-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 12px;
+  }
+  .preset {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    cursor: pointer;
+    text-align: left;
+    display: block;
+    transition: all 0.15s;
+    font-family: var(--sans);
+  }
+  .preset:hover { border-color: var(--accent); background: var(--panel-2); transform: translateY(-2px); }
+  .preset.active { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-dim); }
+  .preset .mini {
+    display: flex;
+    height: 38px;
+    gap: 3px;
+    margin-bottom: 10px;
+    background: var(--code-bg);
+    border-radius: 6px;
+    padding: 4px;
+  }
+  .preset .mini span {
+    background: linear-gradient(135deg, var(--item-grad-a), var(--item-grad-b));
+    border-radius: 3px;
+    min-width: 8px;
+  }
+  .preset .p-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .preset .p-desc { font-size: 11px; color: var(--text-dim); margin-top: 3px; line-height: 1.4; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Flexbox Playground</h1>
+  <p>Every container and item property, live. Adjust the controls and watch the boxes respond.</p>
+</div>
+
+<div class="presets">
+  <div class="presets-grid" id="presetsGrid"></div>
+</div>
+
+<div class="layout">
+  <!-- CONTROLS -->
+  <div class="panel">
+    <div class="btn-row">
+      <button class="add" onclick="addItem()">+ Add item</button>
+      <button class="remove" onclick="removeItem()">− Remove item</button>
+      <button onclick="resetAll()">Reset</button>
+    </div>
+
+    <!-- CONTAINER -->
+    <div class="section">
+      <div class="section-head"><span class="dot container"></span><h2>Container properties</h2></div>
+
+      <div class="control">
+        <div class="control-label"><label>Direction</label><span class="prop">flex-direction</span></div>
+        <select id="flexDirection" onchange="update()">
+          <option value="row">row — left to right →</option>
+          <option value="row-reverse">row-reverse — right to left ←</option>
+          <option value="column">column — top to bottom ↓</option>
+          <option value="column-reverse">column-reverse — bottom to top ↑</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Wrap</label><span class="prop">flex-wrap</span></div>
+        <select id="flexWrap" onchange="update()">
+          <option value="nowrap">nowrap — single line</option>
+          <option value="wrap">wrap — multiple lines</option>
+          <option value="wrap-reverse">wrap-reverse — lines stack up</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Justify content</label><span class="prop">justify-content</span></div>
+        <select id="justifyContent" onchange="update()">
+          <option value="flex-start">flex-start</option>
+          <option value="flex-end">flex-end</option>
+          <option value="center">center</option>
+          <option value="space-between">space-between</option>
+          <option value="space-around">space-around</option>
+          <option value="space-evenly">space-evenly</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Align items</label><span class="prop">align-items</span></div>
+        <select id="alignItems" onchange="update()">
+          <option value="stretch">stretch</option>
+          <option value="flex-start">flex-start</option>
+          <option value="flex-end">flex-end</option>
+          <option value="center">center</option>
+          <option value="baseline">baseline</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Align content</label><span class="prop">align-content</span></div>
+        <select id="alignContent" onchange="update()">
+          <option value="stretch">stretch</option>
+          <option value="flex-start">flex-start</option>
+          <option value="flex-end">flex-end</option>
+          <option value="center">center</option>
+          <option value="space-between">space-between</option>
+          <option value="space-around">space-around</option>
+          <option value="space-evenly">space-evenly</option>
+        </select>
+        <div style="font-size:11px;color:var(--text-faint);margin-top:6px;">Only affects multiple lines (needs wrap on)</div>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Row gap</label><span class="badge" id="rowGapVal">12px</span></div>
+        <input type="range" id="rowGap" min="0" max="48" value="12" oninput="update()">
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Column gap</label><span class="badge" id="colGapVal">12px</span></div>
+        <input type="range" id="colGap" min="0" max="48" value="12" oninput="update()">
+      </div>
+    </div>
+
+    <!-- ITEMS -->
+    <div class="section">
+      <div class="section-head"><span class="dot item"></span><h2>Item properties (all items)</h2></div>
+
+      <div class="control">
+        <div class="control-label"><label>Grow</label><span class="prop">flex-grow</span></div>
+        <input type="range" id="flexGrow" min="0" max="4" value="0" oninput="update()">
+        <div class="control-label" style="margin-top:5px;"><span style="font-size:11px;color:var(--text-faint)">How much an item expands</span><span class="badge" id="growVal">0</span></div>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Shrink</label><span class="prop">flex-shrink</span></div>
+        <input type="range" id="flexShrink" min="0" max="4" value="1" oninput="update()">
+        <div class="control-label" style="margin-top:5px;"><span style="font-size:11px;color:var(--text-faint)">How much an item contracts</span><span class="badge" id="shrinkVal">1</span></div>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Basis</label><span class="prop">flex-basis</span></div>
+        <select id="flexBasis" onchange="update()">
+          <option value="auto">auto — based on content</option>
+          <option value="0">0 — ignore content size</option>
+          <option value="80px">80px</option>
+          <option value="120px">120px</option>
+          <option value="160px">160px</option>
+          <option value="200px">200px</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- SINGLE ITEM -->
+    <div class="section">
+      <div class="section-head"><span class="dot item"></span><h2>Single item override</h2></div>
+
+      <div class="control">
+        <div class="control-label"><label>Target item</label><span class="badge" id="targetVal">Item 2</span></div>
+        <select id="targetItem" onchange="update()">
+          <option value="0">Item 1</option>
+          <option value="1" selected>Item 2</option>
+          <option value="2">Item 3</option>
+          <option value="3">Item 4</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Align self</label><span class="prop">align-self</span></div>
+        <select id="alignSelf" onchange="update()">
+          <option value="auto">auto — follow align-items</option>
+          <option value="flex-start">flex-start</option>
+          <option value="flex-end">flex-end</option>
+          <option value="center">center</option>
+          <option value="stretch">stretch</option>
+          <option value="baseline">baseline</option>
+        </select>
+      </div>
+
+      <div class="control">
+        <div class="control-label"><label>Order</label><span class="prop">order</span></div>
+        <input type="range" id="order" min="-3" max="3" value="0" oninput="update()">
+        <div class="control-label" style="margin-top:5px;"><span style="font-size:11px;color:var(--text-faint)">Reorder without touching HTML</span><span class="badge" id="orderVal">0</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STAGE -->
+  <div class="stage">
+    <div class="demo-card">
+      <div class="demo-title"><span class="dot container"></span>Live container</div>
+      <div class="container-box" id="container"></div>
+      <div class="explain" id="explain"></div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-title"><span class="dot container"></span>Main &amp; cross axes</div>
+      <div class="axis-box" id="axisBox">
+        <div class="axis axis-main" id="axisMain"></div>
+        <div class="axis axis-cross" id="axisCross"></div>
+        <div class="axis-tip tip-main" id="tipMain">main axis</div>
+        <div class="axis-tip tip-cross" id="tipCross">cross axis</div>
+      </div>
+    </div>
+
+    <div class="demo-card">
+      <div class="demo-title" style="justify-content:space-between;">
+        <span style="display:flex;align-items:center;gap:8px;"><span class="dot item"></span>Generated CSS</span>
+        <button class="copy-btn" onclick="copyCSS()" id="copyBtn">Copy</button>
+      </div>
+      <div class="code" id="code"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let itemCount = 4;
+let rawCSS = '';
+
+function el(id) { return document.getElementById(id); }
+
+function buildItems() {
+  const container = el('container');
+  const target = parseInt(el('targetItem').value);
+  const grow = el('flexGrow').value;
+  const shrink = el('flexShrink').value;
+  const basis = el('flexBasis').value;
+  const alignSelf = el('alignSelf').value;
+  const order = el('order').value;
+
+  container.innerHTML = '';
+  for (let i = 0; i < itemCount; i++) {
+    const item = document.createElement('div');
+    item.className = 'item';
+    const isTarget = i === target;
+    const o = isTarget ? order : 0;
+    const as = isTarget ? alignSelf : 'auto';
+    item.style.flexGrow = grow;
+    item.style.flexShrink = shrink;
+    item.style.flexBasis = basis;
+    item.style.alignSelf = as;
+    item.style.order = o;
+    if (isTarget) {
+      item.style.background = 'linear-gradient(135deg, #4ec5a0, #3da888)';
+      item.style.boxShadow = '0 4px 14px rgba(78,197,160,0.35)';
+    }
+    let meta = `${grow} · ${shrink} · ${basis}`;
+    item.innerHTML = `${o != 0 ? `<span class="order-tag">order:${o}</span>` : ''}<span class="num">${i+1}</span><span class="meta">${meta}</span>`;
+    container.appendChild(item);
+  }
+}
+
+function syncTargetOptions() {
+  const sel = el('targetItem');
+  const cur = Math.min(parseInt(sel.value), itemCount - 1);
+  sel.innerHTML = '';
+  for (let i = 0; i < itemCount; i++) {
+    const opt = document.createElement('option');
+    opt.value = i;
+    opt.textContent = 'Item ' + (i + 1);
+    if (i === cur) opt.selected = true;
+    sel.appendChild(opt);
+  }
+}
+
+function update() {
+  const container = el('container');
+  const direction = el('flexDirection').value;
+  const wrap = el('flexWrap').value;
+  const justify = el('justifyContent').value;
+  const align = el('alignItems').value;
+  const alignContent = el('alignContent').value;
+  const rowGap = el('rowGap').value;
+  const colGap = el('colGap').value;
+
+  container.style.flexDirection = direction;
+  container.style.flexWrap = wrap;
+  container.style.justifyContent = justify;
+  container.style.alignItems = align;
+  container.style.alignContent = alignContent;
+  container.style.rowGap = rowGap + 'px';
+  container.style.columnGap = colGap + 'px';
+
+  el('rowGapVal').textContent = rowGap + 'px';
+  el('colGapVal').textContent = colGap + 'px';
+  el('growVal').textContent = el('flexGrow').value;
+  el('shrinkVal').textContent = el('flexShrink').value;
+  el('orderVal').textContent = el('order').value;
+  el('targetVal').textContent = 'Item ' + (parseInt(el('targetItem').value) + 1);
+
+  buildItems();
+  drawAxes(direction);
+  writeExplain(direction, justify, align, wrap);
+  writeCSS(direction, wrap, justify, align, alignContent, rowGap, colGap);
+}
+
+function drawAxes(direction) {
+  const main = el('axisMain'), cross = el('axisCross');
+  const tipM = el('tipMain'), tipC = el('tipCross');
+  const horizontal = direction === 'row' || direction === 'row-reverse';
+  const reverse = direction === 'row-reverse' || direction === 'column-reverse';
+
+  if (horizontal) {
+    main.style.cssText = 'top:50%;left:12%;width:76%;height:3px;transform:translateY(-50%);';
+    cross.style.cssText = 'left:50%;top:15%;height:70%;width:3px;transform:translateX(-50%);';
+    tipM.style.cssText = reverse ? 'left:12%;top:50%;transform:translateY(-180%);' : 'right:12%;top:50%;transform:translateY(-180%);';
+    tipC.style.cssText = 'left:51%;top:15%;';
+    tipM.textContent = reverse ? '← main axis' : 'main axis →';
+    tipC.textContent = '↓ cross axis';
+  } else {
+    main.style.cssText = 'left:50%;top:12%;height:76%;width:3px;transform:translateX(-50%);';
+    cross.style.cssText = 'top:50%;left:15%;width:70%;height:3px;transform:translateY(-50%);';
+    tipM.style.cssText = 'left:51%;' + (reverse ? 'top:12%;' : 'bottom:12%;');
+    tipC.style.cssText = 'left:15%;top:50%;transform:translateY(-160%);';
+    tipM.textContent = reverse ? '↑ main axis' : '↓ main axis';
+    tipC.textContent = 'cross axis →';
+  }
+}
+
+function writeExplain(direction, justify, align, wrap) {
+  const desc = {
+    'flex-start':'packed at the start','flex-end':'packed at the end','center':'centered',
+    'space-between':'spread edge to edge','space-around':'spaced with equal margins','space-evenly':'spaced equally',
+    'stretch':'stretched to fill','baseline':'aligned by text baseline'
+  };
+  const horizontal = direction === 'row' || direction === 'row-reverse';
+  const flow = horizontal ? 'horizontally' : 'vertically';
+  const wrapTxt = wrap === 'nowrap' ? 'on a single line' : 'wrapping onto new lines as needed';
+  el('explain').innerHTML = `<strong>Reading it:</strong> Items flow ${flow} ${wrapTxt}. Along the <strong>main axis</strong> they're ${desc[justify]}. Along the <strong>cross axis</strong> they're ${desc[align]}.`;
+}
+
+function writeCSS(direction, wrap, justify, align, alignContent, rowGap, colGap) {
+  const target = parseInt(el('targetItem').value);
+  const grow = el('flexGrow').value, shrink = el('flexShrink').value, basis = el('flexBasis').value;
+  const alignSelf = el('alignSelf').value, order = el('order').value;
+  const gapLine = rowGap === colGap ? `gap: ${rowGap}px;` : `gap: ${rowGap}px ${colGap}px;`;
+
+  let itemOverride = '';
+  if (alignSelf !== 'auto' || order != 0) {
+    let lines = [];
+    if (alignSelf !== 'auto') lines.push(`  align-self: ${alignSelf};`);
+    if (order != 0) lines.push(`  order: ${order};`);
+    itemOverride = `\n\n.item:nth-child(${target + 1}) {\n${lines.join('\n')}\n}`;
+  }
+
+  rawCSS = `.container {
+  display: flex;
+  flex-direction: ${direction};
+  flex-wrap: ${wrap};
+  justify-content: ${justify};
+  align-items: ${align};
+  align-content: ${alignContent};
+  ${gapLine}
+}
+
+.item {
+  flex-grow: ${grow};
+  flex-shrink: ${shrink};
+  flex-basis: ${basis};
+}${itemOverride}`;
+
+  el('code').innerHTML = rawCSS
+    .replace(/(\.[a-z-]+(?::nth-child\(\d+\))?) \{/g, '<span class="sel">$1</span> <span class="brace">{</span>')
+    .replace(/\}/g, '<span class="brace">}</span>')
+    .replace(/^  ([a-z-]+):/gm, '  <span class="prop">$1</span>:')
+    .replace(/: ([^;]+);/g, ': <span class="val">$1</span>;');
+}
+
+function addItem() { if (itemCount < 8) { itemCount++; syncTargetOptions(); update(); } }
+function removeItem() { if (itemCount > 1) { itemCount--; syncTargetOptions(); update(); } }
+
+function resetAll() {
+  itemCount = 4;
+  el('flexDirection').value = 'row';
+  el('flexWrap').value = 'nowrap';
+  el('justifyContent').value = 'flex-start';
+  el('alignItems').value = 'stretch';
+  el('alignContent').value = 'stretch';
+  el('rowGap').value = 12;
+  el('colGap').value = 12;
+  el('flexGrow').value = 0;
+  el('flexShrink').value = 1;
+  el('flexBasis').value = 'auto';
+  el('alignSelf').value = 'auto';
+  el('order').value = 0;
+  syncTargetOptions();
+  el('targetItem').value = 1;
+  update();
+}
+
+function copyCSS() {
+  navigator.clipboard.writeText(rawCSS).then(() => {
+    const b = el('copyBtn');
+    b.textContent = 'Copied!';
+    setTimeout(() => b.textContent = 'Copy', 1500);
+  });
+}
+
+const PRESETS = [
+  {
+    name: 'Perfect centering',
+    desc: 'One box centered on both axes — the trick Flexbox made easy.',
+    mini: [{f:'0 1 auto'}],
+    miniStyle: 'justify-content:center;align-items:center;',
+    count: 1,
+    set: { flexDirection:'row', flexWrap:'nowrap', justifyContent:'center', alignItems:'center', alignContent:'stretch', rowGap:12, colGap:12, flexGrow:0, flexShrink:1, flexBasis:'auto', target:0, alignSelf:'auto', order:0 }
+  },
+  {
+    name: 'Navbar',
+    desc: 'Logo left, links right, all vertically centered via space-between.',
+    mini: [{w:'14px'},{},{},{}],
+    miniStyle: 'justify-content:space-between;align-items:center;',
+    count: 4,
+    set: { flexDirection:'row', flexWrap:'nowrap', justifyContent:'space-between', alignItems:'center', alignContent:'stretch', rowGap:12, colGap:12, flexGrow:0, flexShrink:1, flexBasis:'auto', target:1, alignSelf:'auto', order:0 }
+  },
+  {
+    name: 'Sidebar + content',
+    desc: 'One item grows to fill space while the others stay fixed.',
+    mini: [{},{grow:1},{}],
+    miniStyle: 'align-items:stretch;',
+    count: 3,
+    set: { flexDirection:'row', flexWrap:'nowrap', justifyContent:'flex-start', alignItems:'stretch', alignContent:'stretch', rowGap:12, colGap:12, flexGrow:0, flexShrink:1, flexBasis:'120px', target:1, alignSelf:'auto', order:0 },
+    note: 'Set item 2 grow manually to see it expand — here all share basis 120px.'
+  },
+  {
+    name: 'Cards that wrap',
+    desc: 'Fixed-width cards flow onto new rows. Now align-content matters.',
+    mini: [{},{},{},{}],
+    miniStyle: 'flex-wrap:wrap;justify-content:flex-start;',
+    count: 6,
+    set: { flexDirection:'row', flexWrap:'wrap', justifyContent:'flex-start', alignItems:'flex-start', alignContent:'flex-start', rowGap:12, colGap:12, flexGrow:0, flexShrink:0, flexBasis:'120px', target:1, alignSelf:'auto', order:0 }
+  },
+  {
+    name: 'Equal columns',
+    desc: 'Every item shares width equally with flex: 1 1 0.',
+    mini: [{grow:1},{grow:1},{grow:1}],
+    miniStyle: 'align-items:stretch;',
+    count: 3,
+    set: { flexDirection:'row', flexWrap:'nowrap', justifyContent:'flex-start', alignItems:'stretch', alignContent:'stretch', rowGap:12, colGap:12, flexGrow:1, flexShrink:1, flexBasis:'0', target:1, alignSelf:'auto', order:0 }
+  },
+  {
+    name: 'Stacked (mobile)',
+    desc: 'Switch to column — now justify and align swap axes.',
+    mini: [{},{},{}],
+    miniStyle: 'flex-direction:column;align-items:stretch;',
+    count: 3,
+    set: { flexDirection:'column', flexWrap:'nowrap', justifyContent:'flex-start', alignItems:'stretch', alignContent:'stretch', rowGap:8, colGap:8, flexGrow:0, flexShrink:1, flexBasis:'auto', target:1, alignSelf:'auto', order:0 }
+  }
+];
+
+function renderPresets() {
+  const grid = el('presetsGrid');
+  grid.innerHTML = '';
+  PRESETS.forEach((p, idx) => {
+    const card = document.createElement('button');
+    card.className = 'preset';
+    card.dataset.idx = idx;
+    const minis = p.mini.map(m => {
+      let s = '';
+      if (m.w) s += `width:${m.w};`;
+      if (m.grow) s += `flex:${m.grow};`;
+      return `<span style="${s}"></span>`;
+    }).join('');
+    card.innerHTML = `<div class="mini" style="${p.miniStyle}">${minis}</div><div class="p-name">${p.name}</div><div class="p-desc">${p.desc}</div>`;
+    card.onclick = () => applyPreset(idx);
+    grid.appendChild(card);
+  });
+}
+
+function applyPreset(idx) {
+  const p = PRESETS[idx];
+  const s = p.set;
+  itemCount = p.count;
+  el('flexDirection').value = s.flexDirection;
+  el('flexWrap').value = s.flexWrap;
+  el('justifyContent').value = s.justifyContent;
+  el('alignItems').value = s.alignItems;
+  el('alignContent').value = s.alignContent;
+  el('rowGap').value = s.rowGap;
+  el('colGap').value = s.colGap;
+  el('flexGrow').value = s.flexGrow;
+  el('flexShrink').value = s.flexShrink;
+  el('flexBasis').value = s.flexBasis;
+  el('order').value = s.order;
+  el('alignSelf').value = s.alignSelf;
+  syncTargetOptions();
+  el('targetItem').value = Math.min(s.target, itemCount - 1);
+  document.querySelectorAll('.preset').forEach(c => c.classList.remove('active'));
+  document.querySelector(`.preset[data-idx="${idx}"]`).classList.add('active');
+  update();
+}
+
+renderPresets();
+update();
+</script>
+</body>
+</html>
